@@ -12,6 +12,8 @@ Knitterance turns a spoken sentence into a two-colour knitting chart. Record up 
 
 There is no QR code and no link to a hidden recording. The sound comes from the stitches in the photo.
 
+![The front page of Knitterance, with the example sentence as a red and white knitted band](https://raw.githubusercontent.com/rasmusbusinessmail-spec/knitterance/main/docs/make.jpg)
+
 ## The problem
 
 Handmade gifts carry feeling, but they rarely carry words. The messages we do save sit in a phone, in a format that needs an app and an account to survive. A knitted chart needs neither. It can hang on a wall for forty years and still hold the sentence.
@@ -35,6 +37,10 @@ I built it with Claude Code and the Amplify skill from the Agent Toolkit for AWS
 ## A tip
 
 If you need a computer to find something in a photo, print its own ruler into it. Knitterance's charts have two solid edges and two chequered ones, borrowed from Data Matrix codes. The chequered edges have a steady rhythm, so a Fourier transform finds them even when the corners are marked badly. My first attempts nudged the corners and hoped, and almost every test photo failed. Looking for the rhythm fixed it: in 100 new simulated photos, 99 came back with under 5% of the stitches wrong, and the last with 6.5%.
+
+![An example picture of a finished piece on a wooden table, with solid edges on the left and bottom and chequered edges on the right and top](https://raw.githubusercontent.com/rasmusbusinessmail-spec/knitterance/main/public/example-photo.jpg)
+
+*An example picture, drawn by a script. The app reads the sentence back from it.*
 
 ## What I learned
 

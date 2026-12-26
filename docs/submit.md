@@ -5,7 +5,7 @@ Deadline: 15 January 2027, 23:59 Pacific Time. That is 16 January, 08:59 in Denm
 Done on 26 December 2026: the app is live at https://knitterance.amplify.app (region eu-north-1, production), and the video is at https://youtu.be/O7_igGAnsc8 on the channel Cortex AI.
 
 1. Make the GitHub repository public. The rules require an open-source licence, and `LICENSE` is MIT.
-2. Publish `docs/article.md` on AWS Builder Center with the tag `#personal-expression`, and submit.
+2. Publish the project on AWS Builder Center (its text is `docs/article.md`) with the tag `#personal-expression`.
 
 ## Keep it reachable until the winners are named
 
