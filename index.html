@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Knitterance: knit what they said</title>
+  <meta name="description" content="Turn a spoken sentence into a two-colour knitting chart. Photograph the finished piece to hear the voice again.">
+  <link rel="icon" href="/icon.svg">
+  <script type="module" src="/src/main.js"></script>
+</head>
+<body>
+  <header class="bar">
+    <a class="name" href="#/">Knitterance</a>
+    <nav aria-label="Main">
+      <a href="#/">Make</a>
+      <a href="#/listen">Listen to a photo</a>
+      <a href="#/pieces">My pieces</a>
+    </nav>
+  </header>
+
+  <main>
+    <section id="intro" hidden>
+      <h1>Knit what they said.</h1>
+      <p>Say a sentence. It becomes a two-colour knitting chart, and the stitches still hold the voice: photograph the finished piece and you can hear it again.</p>
+      <div class="actions">
+        <button id="record" class="main-action">Record a sentence</button>
+        <label class="button">Use a sound file<input id="file" type="file" accept="audio/*"></label>
+        <button id="example">Back to the example</button>
+      </div>
+      <p id="status" role="status"></p>
+    </section>
+
+    <section id="listen" hidden>
+      <h1>Photograph it. Hear it.</h1>
+      <p>Lay the piece flat, take the photo from above, and drag the four dots to its corners. Close is good enough.</p>
+      <div class="actions">
+        <label class="button main-action">Choose a photo<input id="photo" type="file" accept="image/*"></label>
+        <button id="example-photo">Try an example picture</button>
+        <button id="read" hidden>Read the stitches</button>
+      </div>
+      <p id="photo-status" role="status"></p>
+      <div id="photo-area" hidden><canvas id="photo-canvas" aria-label="Your photo"></canvas></div>
+    </section>
+
+    <section id="pieces" hidden>
+      <h1>My pieces</h1>
+      <div id="account"></div>
+      <ul id="piece-list"></ul>
+    </section>
+
+    <section id="piece" hidden>
+      <h1 id="shared-title" hidden></h1>
+      <div class="band-wrap" tabindex="0" role="group" aria-label="The knitted voice">
+        <div id="band-box"><canvas id="band"></canvas><div id="ahead"></div></div>
+      </div>
+      <div class="actions">
+        <button id="play" class="main-action">Hear the stitches</button>
+        <button id="original">Hear the recording</button>
+        <button id="reveal" hidden>Show the words</button>
+      </div>
+      <p id="facts"></p>
+      <p id="revealed" role="status"></p>
+
+      <div id="maker">
+        <form id="details">
+          <label>Name of the piece <input id="title" maxlength="80" required></label>
+          <label>The words, so nobody has to guess <input id="words" maxlength="200"></label>
+          <label class="colour">Yarn A, background <input id="colour-a" type="color"></label>
+          <label class="colour">Yarn B, voice <input id="colour-b" type="color"></label>
+          <div class="actions">
+            <button id="save">Save to my pieces</button>
+            <button id="print-button" type="button">Print the pattern</button>
+            <button id="share" type="button" hidden></button>
+          </div>
+          <p id="save-status" role="status"></p>
+        </form>
+        <div id="counter">
+          <h2>Row <output id="row-number"></output> of <span id="row-total"></span></h2>
+          <p id="row-text"></p>
+          <div class="actions">
+            <button id="next-row" class="main-action">Row done</button>
+            <button id="previous-row">Undo a row</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="print" aria-hidden="true"></div>
+</body>
+</html>

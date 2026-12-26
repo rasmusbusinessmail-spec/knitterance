@@ -1,0 +1,97 @@
+:root {
+  --wool: #1f3f9b;      /* the page */
+  --deep: #142a6b;
+  --yarn: #f3f1ea;      /* text */
+  --marigold: #ffc83d;  /* the one thing to press */
+  --ink: #10204f;
+  color: var(--yarn);
+  background: var(--wool);
+  font: 400 1.125rem/1.5 'Bricolage Grotesque Variable', sans-serif;
+  accent-color: var(--marigold);
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body { margin: 0 }
+a { color: inherit }
+:focus-visible { outline: 3px solid var(--marigold); outline-offset: 3px }
+
+.bar { display: flex; flex-wrap: wrap; gap: .5rem 2rem; justify-content: space-between; align-items: baseline; padding: 1.25rem var(--edge) }
+:root { --edge: clamp(1rem, 5vw, 4.5rem) }
+.name { font-weight: 800; font-size: 1.35rem; text-decoration: none; letter-spacing: -.02em }
+nav { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem }
+nav a { text-decoration: none; padding: .4rem 0; border-bottom: 3px solid transparent }
+nav a[aria-current] { border-color: var(--marigold) }
+
+section { padding: 0 var(--edge) }
+#intro, #listen, #pieces { padding-top: clamp(1rem, 4vw, 3rem) }
+h1 { font-size: clamp(2.75rem, 9vw, 7rem); line-height: .92; letter-spacing: -.045em; font-weight: 800; margin: 0 0 1.5rem; max-width: 12ch }
+#pieces h1, #shared-title { font-size: clamp(2.25rem, 6vw, 4rem); max-width: 20ch }
+#shared-title { padding-top: 2rem }
+h2 { font-size: 1.75rem; line-height: 1.1; margin: 0 0 .75rem; letter-spacing: -.02em }
+p { max-width: 60ch; margin: 0 0 1rem }
+#intro > p:first-of-type, #listen > p:first-of-type { font-size: 1.3rem; line-height: 1.4; max-width: 46ch }
+[role=status] { min-height: 1.5em; overflow-wrap: anywhere }
+
+.actions { display: flex; flex-wrap: wrap; gap: .75rem; margin: 0 0 1rem }
+button, .button {
+  font: inherit; font-weight: 600; line-height: 1.2; color: inherit; cursor: pointer;
+  background: var(--deep); border: 0; border-radius: 999px; padding: .85rem 1.4rem;
+}
+button:hover, .button:hover { background: #0e1f54 }
+button:disabled { opacity: .5; cursor: default }
+.main-action, .main-action:hover { background: var(--marigold); color: var(--ink) }
+.button { position: relative }
+.button input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100% }
+.button:focus-within { outline: 3px solid var(--marigold); outline-offset: 3px }
+
+/* The fabric runs edge to edge: it is the page's one picture. */
+.band-wrap { margin: 0 calc(-1 * var(--edge)) 1.5rem; overflow-x: auto }
+#band-box { position: relative }
+#band { display: block; width: 100%; height: 100% }
+#ahead { position: absolute; inset: 0; background: var(--deep); opacity: .72; border-left: 4px solid var(--marigold) }
+#ahead:not([style]) { display: none }
+#revealed { font-size: 1.75rem; line-height: 1.2; font-weight: 600 }
+
+#maker { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 2.5rem 4rem; padding: 1.5rem 0 5rem }
+form { display: grid; gap: 1rem; max-width: 36rem; align-content: start }
+label:not(.button) { display: grid; gap: .35rem }
+input:not([type=file], [type=color]) { font: inherit; color: var(--ink); background: var(--yarn); border: 0; border-radius: .5rem; padding: .75rem .9rem; width: 100% }
+.colour { grid-template-columns: 4rem 1fr; align-items: center }
+.colour input { order: -1; width: 4rem; height: 2.75rem; padding: 0; border: 0; border-radius: .5rem; background: none; cursor: pointer }
+#counter { background: var(--yarn); color: var(--ink); padding: 1.75rem; border-radius: 1.25rem; align-self: start }
+#counter button { background: #d9dcea }
+#counter .main-action { background: var(--marigold) }
+#counter :focus-visible { outline-color: var(--wool) }
+#row-text { font-size: 1.35rem; line-height: 1.6; min-height: 6.4em; font-variant-numeric: tabular-nums; word-spacing: .35em }
+
+#photo-area { position: relative; width: fit-content; margin-bottom: 2rem }
+#photo-canvas { display: block; max-width: 100%; max-height: 75vh }
+#photo-area svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none }
+#photo-area polygon { fill: none; stroke: var(--marigold); stroke-width: 3; vector-effect: non-scaling-stroke }
+.dot { position: absolute; width: 2.75rem; height: 2.75rem; padding: 0; translate: -50% -50%; background: #ffc83d55; border: 3px solid var(--marigold); touch-action: none; cursor: grab }
+.dot:hover { background: #ffc83d88 }
+
+#account { margin-bottom: 2rem }
+#account button { margin-bottom: .5rem }
+#piece-list { list-style: none; padding: 0 0 4rem; margin: 0; display: grid; gap: 2rem }
+#piece-list .open { display: grid; gap: .4rem; width: 100%; text-align: left; background: none; padding: 0; border-radius: 0; margin-bottom: .5rem }
+#piece-list canvas { width: 100%; max-height: 9rem; object-fit: cover; object-position: left }
+
+#print { display: none }
+@media print {
+  :root { background: #fff; color: #000; font-size: 11pt }
+  body > :not(#print) { display: none }
+  #print { display: block }
+  #print h1 { font-size: 24pt; max-width: none }
+  #print p { max-width: none }
+  #print canvas { display: block; width: 100%; max-height: 24cm; object-fit: contain; break-inside: avoid; margin-bottom: .5cm }
+  #print ol { columns: 2; font-size: 8.5pt; line-height: 1.35 }
+  #print li { break-inside: avoid }
+}
+
+@media screen and (min-width: 60rem) {
+  #listen { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-auto-rows: min-content; column-gap: 4rem }
+  #listen > * { grid-column: 1 }
+  #listen h1 { font-size: clamp(3rem, 6vw, 5.5rem) }
+  #photo-area { grid-column: 2; grid-row: 1 / span 5 }
+}

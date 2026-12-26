@@ -1,0 +1,20 @@
+{
+  "name": "knitterance",
+  "env": {
+    "production": {},
+    "preview": {}
+  },
+  "deploy": {
+    "install": "npm ci",
+    "build": "npm run build",
+    "output_directory": "dist"
+  },
+  "backend": {
+    "auth": {
+      "appName": "Knitterance",
+      "emailAndPassword": {
+        "enabled": true
+      }
+    }
+  }
+}
