@@ -32,7 +32,7 @@ aws amplifygen3 deploy -e production    # when the preview works
 
 `amplify.jsonc` describes the site and its backend, and the SQL in `migrations/` is applied by the deployment. No environment variables or secrets need to be set.
 
-On the Basic plan the backend is paused after 7 days without use. Making, printing and photo reading keep working then, because they run in the browser. `aws amplifygen3 backend resume` brings accounts back.
+On the Basic plan the backend is paused after 7 days without use. Making, printing and photo reading keep working then, because they run in the browser. `aws amplifygen3 backend resume` brings accounts back. `aws amplifygen3 app get --app Knitterance` shows whether it is `READY` or `PAUSED`.
 
 ## How a voice fits in wool
 
@@ -45,12 +45,25 @@ On the Basic plan the backend is paused after 7 days without use. Making, printi
 
 | Test | Result |
 |---|---|
-| 12 synthetic sentences, chart to sound, Whisper base.en told nothing about them | about 65% of the words right |
+| 24 synthetic sentences, chart to sound, written down by Whisper base.en, which was told nothing about them | 109 of 161 words right (68%) |
 | The example picture, photo to sound, same recogniser | "We are so proud of you today.", all correct |
-| Same picture, stitches misread | 46 of 3,392 |
-| 57 simulated photos with random tilt, shadow, noise, bulging fabric and badly placed corners | 57 read, each with under 5% of stitches wrong |
+| Same picture, stitches misread | 1 of 3,392 |
+| 100 simulated photos of 12 charts | all read, 99 of them with under 5% of stitches wrong |
+
+The simulated photos have corners shifted by up to 35 pixels each way, up to half the light gone in the darkest corner, camera noise, fabric that bulges by up to a quarter of a stitch, and corner marks up to one stitch off. The photos in the table were made after the reader was finished. The odd one out had 6.5% of its stitches wrong, and the app gave no warning for it.
+
+The share of words depends a lot on the sentence: some come back whole, one came back as nothing but "you". To repeat the measurements:
+
+```bash
+for seed in 21 22 23 24; do node tools/photos.js 25 $seed; done
+node tools/decode-all.js decoded && python tools/listen.py decoded sherpa-onnx-whisper-base.en
+```
+
+`tools/listen.py` says what to install first.
 
 Not measured yet: people listening, and photos of real knitting.
+
+Accounts, saving, the row counter, shared links, deleting and password reset were run from start to finish in a browser against the real Amplify backend on one machine (`aws amplifygen3 local run`). A second account saw nothing that belonged to the first.
 
 ## AWS
 
@@ -65,8 +78,12 @@ Recordings and photos never leave the browser. Only the chart, the name, the wor
 
 ### Agent Toolkit for AWS
 
-The app was built with Claude Code and the `aws-amplify` skill from the [Agent Toolkit for AWS](https://github.com/aws/agent-toolkit-for-aws) (plugin `aws-core` 1.5.0). The plugin is declared in `.claude/settings.json`, so opening this repository in Claude Code offers the same skill. What came from the skill: choosing Gen 3, `local init --type fullstack`, passing the backend address through Vite's `define`, a `text` owner column, one policy per operation with its grant in the same migration, and a definer function for shared links instead of a readable table.
+The app was built with Claude Code and the `aws-amplify` skill from the [Agent Toolkit for AWS](https://github.com/aws/agent-toolkit-for-aws) (plugin `aws-core` 1.5.0). The install record is in [docs/agent-toolkit.md](docs/agent-toolkit.md). The plugin is declared in `.claude/settings.json`, so opening this repository in Claude Code offers the same skill. What came from the skill: choosing Gen 3, `local init --type fullstack`, passing the backend address through Vite's `define`, a `text` owner column, one policy per operation with its grant in the same migration, and a definer function for shared links instead of a readable table.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
 
 ## Credits
 
-The example voice is synthetic: Piper's `en_US-ljspeech-medium`, trained on the public domain LJ Speech recordings. The typeface is Bricolage Grotesque (SIL Open Font License).
+The example voice is synthetic: Piper's `en_US-ljspeech-medium`, trained on the public domain LJ Speech recordings. Half of the test sentences use `en_US-libritts_r-medium`, trained on LibriTTS-R (CC BY 4.0). The typeface is Bricolage Grotesque (SIL Open Font License).

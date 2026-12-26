@@ -90,11 +90,46 @@ function refine(image, quad, height) {
   return { quad, height, score: best }
 }
 
+// The frame alone can still fit while the bottom-left corner slides along an edge, because nothing
+// chequered touches it. A grid that is off cuts through stitches, so the samples inside a cell disagree.
+function blurriness(image, quad, height, axis) {
+  const map = project(quad)
+  let total = 0
+  for (let r = 0; r < height; r++) for (let c = 0; c < WIDTH; c++) {
+    let sum = 0, squares = 0
+    for (const i of [0.2, 0.5, 0.8]) for (const j of [0.2, 0.5, 0.8]) {
+      const v = sample(image, map, (c + i) / WIDTH, (r + j) / height, 0, 0).reduce((a, q, k) => a + q * axis[k], 0)
+      sum += v; squares += v * v
+    }
+    total += squares - sum * sum / 9
+  }
+  return total
+}
+
+function settle(image, { quad, height, score }) {
+  const { mean } = frameScore(image, quad, height), axis = mean[1].map((v, k) => v - mean[0][k])
+  const up = quad[3].map((v, k) => (v - quad[0][k]) / height), along = quad[1].map((v, k) => (v - quad[0][k]) / WIDTH)
+  let best = { quad, height, score, blur: blurriness(image, quad, height, axis) }
+  const consider = next => {
+    const fit = frameScore(image, next, height).score
+    if (fit < score * 0.6) return
+    const blur = blurriness(image, next, height, axis)
+    if (blur < best.blur) best = { quad: next, height, score: fit, blur }
+  }
+  for (let j = -4; j <= 4; j += 0.5) for (let i = -1; i <= 1; i += 0.5) {
+    consider([quad[0].map((v, k) => v + up[k] * j + along[k] * i), ...quad.slice(1)])
+  }
+  for (const step of [0.25, 0.12]) for (const corner of [0, 1, 2, 3]) for (const way of [up, along]) for (const d of [step, -step]) {
+    consider(best.quad.map((p, i) => i === corner ? p.map((v, k) => v + way[k] * d) : p))
+  }
+  return best
+}
+
 // Along one side of the roughly marked piece, find the strongest regular alternation.
 // side(s, o) gives the point at fraction s along the side, o sideways. Going through the marked
 // corners' perspective keeps the stitches evenly spaced even when the photo is taken at an angle.
 const POINTS = 1024, PADDED = 4096
-function findTrack(image, map, side, sideways, axis) {
+function findTrack(image, map, side, sideways, axis, [fewest, most]) {
   let best = { power: 0 }
   // Badly marked corners also bend the spacing a little: s is stretched by bend * s * (1 - s).
   const follow = (a, b, bend) => {
@@ -107,8 +142,9 @@ function findTrack(image, map, side, sideways, axis) {
     }
     for (let i = 0; i < POINTS; i++) { re[i] -= mean; energy += re[i] ** 2 }
     fft(re, im)
-    // half a cycle per stitch: 10 to MAX_HEIGHT stitches
-    for (let i = 20; i <= MAX_HEIGHT * 2 + 16; i++) {
+    // half a cycle per stitch
+    const bin = stitches => Math.round(stitches / 2 * PADDED / POINTS)
+    for (let i = bin(fewest); i <= bin(most); i++) {
       const power = (re[i] ** 2 + im[i] ** 2) / (energy + 50 * POINTS) // share of all the variation there
       if (power > best.power) best = { power, line, a, b, bend, cycles: i * POINTS / PADDED, phase: Math.atan2(im[i], re[i]) }
     }
@@ -152,8 +188,12 @@ function colourAxis(image, map) {
 // The two checkered edges for one orientation of the marked corners, and how regular they look.
 function findTracks(image, rough) {
   const map = project(rough), axis = colourAxis(image, map)
-  const right = findTrack(image, map, (s, o) => [1 - o, s], 1 / WIDTH, axis)
-  const top = right && findTrack(image, map, (s, o) => [s, 1 - o], right.pitch, axis)
+  // A row is between 0.45 and 1.6 times as tall as a stitch is wide, whatever the craft.
+  const long = Math.hypot(rough[2][0] - rough[1][0], rough[2][1] - rough[1][1]) + Math.hypot(rough[3][0] - rough[0][0], rough[3][1] - rough[0][1])
+  const wide = Math.hypot(rough[1][0] - rough[0][0], rough[1][1] - rough[0][1]) + Math.hypot(rough[2][0] - rough[3][0], rough[2][1] - rough[3][1])
+  const rows = WIDTH * long / wide
+  const right = rows / 0.45 > 12 && findTrack(image, map, (s, o) => [1 - o, s], 1 / WIDTH, axis, [Math.max(10, rows / 1.6), Math.min(MAX_HEIGHT + 8, rows / 0.45)])
+  const top = right && findTrack(image, map, (s, o) => [s, 1 - o], right.pitch, axis, [WIDTH - 6, WIDTH + 6])
   return { map, right, top, power: top ? right.power * top.power : 0 }
 }
 
@@ -216,28 +256,42 @@ export function readPhoto(image, corners) {
     perHeight.set(t.height, n + 1)
     return n < 3
   }).slice(0, 24)
-  const best = shortlist.map(t => refine(image, t.quad, t.height)).reduce((a, b) => b.score > a.score ? b : a)
-  if (best.score < 1) return null
+  // The best fit for each row count; when several suit the frame, the one that reads it back without mistakes wins.
+  const fitted = new Map()
+  for (const t of shortlist) {
+    const fit = refine(image, t.quad, t.height)
+    if (fit.score > (fitted.get(fit.height)?.score ?? 0)) fitted.set(fit.height, fit)
+  }
+  const finalists = [...fitted.values()].sort((a, b) => b.score - a.score).filter((f, i, all) => i < 3 && f.score > all[0].score * 0.2)
+  if (!finalists.length || finalists[0].score < 1) return null
+  const best = finalists.map(f => readGrid(image, settle(image, f))).reduce((a, b) => b.frameMatch > a.frameMatch ? b : a)
+  return best.frameMatch < 0.8 ? null : best
+}
 
-  const { quad, height } = best, map = project(quad), { mean } = frameScore(image, quad, height)
+// The two colours on a fitted grid, and how well the known frame came through.
+function readGrid(image, { quad, height }) {
+  const map = project(quad), { mean } = frameScore(image, quad, height)
   const axis = mean[1].map((v, k) => v - mean[0][k]), len = axis.reduce((a, v) => a + v * v, 0)
   const z = Array.from({ length: height }, (_, r) => Float64Array.from({ length: WIDTH }, (_, c) =>
     cellAt(image, map, r, c, height).reduce((a, v, k) => a + (v - mean[0][k]) * axis[k], 0) / len))
-  let bits = z.map(row => row.map(v => v > 0.5 ? 1 : 0))
+  let unsure = 0, bits = z.map(row => row.map(v => v > 0.5 ? 1 : 0))
   for (let pass = 0; pass < 6; pass++) {
     const surfaces = [0, 1].map(colour => fitSurface(z.flatMap((row, r) => [...row].flatMap((v, c) =>
       (frameCell(r, c, height) ?? bits[r][c]) === colour ? [[c / WIDTH, r / height, v]] : []))))
-    bits = z.map((row, r) => row.map((v, c) =>
-      v > (surfaces[0](c / WIDTH, r / height) + surfaces[1](c / WIDTH, r / height)) / 2 ? 1 : 0))
+    unsure = 0
+    bits = z.map((row, r) => row.map((v, c) => {
+      const low = surfaces[0](c / WIDTH, r / height), high = surfaces[1](c / WIDTH, r / height), t = (v - low) / (high - low)
+      if (t > 0.25 && t < 0.75) unsure++
+      return t > 0.5 ? 1 : 0
+    }))
   }
   let wrong = 0, known = 0
   for (let r = 0; r < height; r++) for (let c = 0; c < WIDTH; c++) {
     const f = frameCell(r, c, height)
     if (f !== undefined) { known++; wrong += f !== bits[r][c] }
   }
-  if (wrong / known > 0.2) return null
   return {
     cells: Array.from({ length: BANDS }, (_, b) => Uint8Array.from({ length: height - 2 }, (_, t) => bits[t + 1][b + 1])),
-    corners: quad, frameMatch: 1 - wrong / known
+    corners: quad, frameMatch: 1 - wrong / known, unsure: unsure / (height * WIDTH)
   }
 }

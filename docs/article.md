@@ -1,6 +1,10 @@
 # Knitterance: a scarf that says it in their own voice
 
-*Tag: #personal-expression*
+*My entry for the AWS Amplify Your Ideas Competition. Category: Personal Expression, #personal-expression*
+
+**Live app:** LIVE_APP_LINK
+**Code (MIT):** REPOSITORY_LINK
+**Demo video:** VIDEO_LINK
 
 You can knit someone's name into a scarf. I wanted to knit the way they say it.
 
@@ -18,7 +22,7 @@ There is also a practical problem for knitters. A long two-colour chart is easy 
 
 My first version was simple. Split the voice into 32 pitch bands, and knit a dark stitch wherever a band is loud. It came out as mush.
 
-What changed it was letting the encoder listen. It now decodes its own chart, compares the result with the voice, and flips one stitch at a time for as long as the sound gets closer. In the prototype, a speech recogniser that knew nothing about the sentences went from getting 52% of the words wrong to 23%, with the same number of stitches.
+What changed it was letting the encoder listen. It now decodes its own chart, compares the result with the voice, and flips one stitch at a time for as long as the sound gets closer. That more than halved the mistakes in my prototype, with the same number of stitches. In the finished app, a speech recogniser that knows nothing about the sentences gets 68% of the words right across 24 of them. Some come back whole. One turned "My heart is full when you are here" into "My heart is cold", which is a good reason to write the words down too.
 
 I also learned that the idea has solid ground under it. In 2008, Wang, Kjems, Pedersen, Boldt and Lunner played noise to twelve Danish listeners, switched on and off in 32 bands. The listeners understood 97% of the words. A stitch is a switch of exactly that kind.
 
@@ -30,13 +34,19 @@ I built it with Claude Code and the Amplify skill from the Agent Toolkit for AWS
 
 ## A tip
 
-If you need a computer to find something in a photo, print its own ruler into it. Knitterance's charts have two solid edges and two chequered ones, borrowed from Data Matrix codes. The chequered edges have a steady rhythm, so a Fourier transform finds them even when the corners are marked badly. My first attempts nudged the corners and hoped, and almost every test photo failed. Looking for the rhythm fixed it: 57 of 57 simulated photos were read.
+If you need a computer to find something in a photo, print its own ruler into it. Knitterance's charts have two solid edges and two chequered ones, borrowed from Data Matrix codes. The chequered edges have a steady rhythm, so a Fourier transform finds them even when the corners are marked badly. My first attempts nudged the corners and hoped, and almost every test photo failed. Looking for the rhythm fixed it: in 100 new simulated photos, 99 came back with under 5% of the stitches wrong, and the last with 6.5%.
 
 ## What I learned
 
 Test the ugly version early. My first photo tests used gentle tilts and passed. Random tilts, shadows and sloppy corners broke nearly all of them, and that is what led to a better method.
 
-I also learned to say what is not known. The photos so far are simulated, and the sentences were spoken by a synthetic voice. The decoded voice is a whisper, and some words need a second listen. That is why you can write the words down next to the piece, hidden until the listener asks.
+I also learned to say what is not known. The photos so far are simulated, and the sentences were spoken by a synthetic voice. The decoded voice is a whisper, and some words need a second listen. That is why the words can travel with the piece, hidden until the listener asks.
+
+## What I would do differently
+
+I would start with yarn. I built the encoder, the frame and the photo reader against simulated fabric, so the first real swatch is still ahead of me. A 20-row sample on day one would have told me how much knitting stretches and how dark the gaps between stitches get.
+
+I would also test with people from the start, instead of a speech recogniser. A recogniser gives a number for every change, which made tuning easy. But the listener I care about knows the voice, and probably has a good idea what it would say.
 
 ## What it costs
 

@@ -316,7 +316,9 @@ $('read').onclick = guard('photo-status', async () => {
     corners = found.corners; placeHandles()
     show({ cells: found.cells })
     $('piece').hidden = false; $('maker').hidden = true; $('reveal').hidden = true
-    say('photo-status', `Read ${chart.length} rows. ${Math.round(found.frameMatch * 100)}% of the frame came through.`)
+    // Above 6% the simulated photos started to come back with audible mistakes (tools/photos.js).
+    say('photo-status', `Read ${chart.length} rows.` + (found.unsure > 0.06 || found.frameMatch < 0.98
+      ? ' Some stitches were hard to tell apart, so the sound may be rough. Flatten the piece, or take the photo in even light.' : ''))
     $('play').focus()
   } finally { $('read').disabled = false }
 })
