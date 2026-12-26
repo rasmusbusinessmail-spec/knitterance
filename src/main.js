@@ -71,7 +71,10 @@ function showRow() {
 const step = by => guard('save-status', async () => {
   const mine = piece
   mine.row_done += by; showRow()
-  if (mine.id) await db.changePiece(mine.id, { row_done: mine.row_done })
+  if (!mine.id) return
+  // One save at a time, always with the newest count, so quick clicks cannot overtake each other.
+  mine.saving = (mine.saving ?? Promise.resolve()).catch(() => {}).then(() => db.changePiece(mine.id, { row_done: mine.row_done }))
+  await mine.saving
 })
 $('next-row').onclick = step(1)
 $('previous-row').onclick = step(-1)
