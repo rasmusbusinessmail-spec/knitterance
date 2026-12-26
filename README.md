@@ -1,6 +1,6 @@
 # Knitterance
 
-**Knit what they said.** Try it at [knitterance.amplify.app](https://knitterance.amplify.app), or open [a shared piece](https://knitterance.amplify.app/#/p/394a407f-894e-472e-8d5f-da55c7c6c5df).
+**Knit what they said.** Try it at [knitterance.amplify.app](https://knitterance.amplify.app), or open [a shared piece](https://knitterance.amplify.app/#/p/394a407f-894e-472e-8d5f-da55c7c6c5df). [Watch the video](https://youtu.be/O7_igGAnsc8) (1:35).
 
 Record up to six seconds of someone's voice and get a two-colour knitting chart. Knit it, photograph it, and the app plays the sentence back from the stitches. The photo is the only input: no recording is stored in the piece, and nothing is looked up.
 

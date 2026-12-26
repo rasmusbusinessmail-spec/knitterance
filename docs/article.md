@@ -4,7 +4,7 @@
 
 **Live app:** https://knitterance.amplify.app
 **Code (MIT):** https://github.com/rasmusbusinessmail-spec/knitterance
-**Demo video:** VIDEO_LINK
+**Demo video:** https://youtu.be/O7_igGAnsc8
 
 You can knit someone's name into a scarf. I wanted to knit the way they say it.
 
