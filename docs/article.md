@@ -2,8 +2,8 @@
 
 *My entry for the AWS Amplify Your Ideas Competition. Category: Personal Expression, #personal-expression*
 
-**Live app:** LIVE_APP_LINK
-**Code (MIT):** REPOSITORY_LINK
+**Live app:** https://knitterance.amplify.app
+**Code (MIT):** https://github.com/rasmusbusinessmail-spec/knitterance
 **Demo video:** VIDEO_LINK
 
 You can knit someone's name into a scarf. I wanted to knit the way they say it.

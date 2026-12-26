@@ -1,6 +1,8 @@
 # Knitterance
 
-**Knit what they said.** Record up to six seconds of someone's voice and get a two-colour knitting chart. Knit it, photograph it, and the app plays the sentence back from the stitches. The photo is the only input: no recording is stored in the piece, and nothing is looked up.
+**Knit what they said.** Try it at [knitterance.amplify.app](https://knitterance.amplify.app), or open [a shared piece](https://knitterance.amplify.app/#/p/394a407f-894e-472e-8d5f-da55c7c6c5df).
+
+Record up to six seconds of someone's voice and get a two-colour knitting chart. Knit it, photograph it, and the app plays the sentence back from the stitches. The photo is the only input: no recording is stored in the piece, and nothing is looked up.
 
 ![A drawn example of a finished piece](public/example-photo.jpg)
 
@@ -32,7 +34,7 @@ aws amplifygen3 deploy -e production    # when the preview works
 
 `amplify.jsonc` describes the site and its backend, and the SQL in `migrations/` is applied by the deployment. No environment variables or secrets need to be set.
 
-On the Basic plan the backend is paused after 7 days without use. Making, printing and photo reading keep working then, because they run in the browser. `aws amplifygen3 backend resume` brings accounts back. `aws amplifygen3 app get --app Knitterance` shows whether it is `READY` or `PAUSED`.
+On the Basic plan the backend is paused after 7 days without use. Making, printing and photo reading keep working then, because they run in the browser. `aws amplifygen3 backend resume` brings accounts back. `aws amplifygen3 app get --app knitterance` shows whether it is `READY` or `PAUSED`.
 
 ## How a voice fits in wool
 
@@ -63,7 +65,7 @@ node tools/decode-all.js decoded && python tools/listen.py decoded sherpa-onnx-w
 
 Not measured yet: people listening, and photos of real knitting.
 
-Accounts, saving, the row counter, shared links, deleting and password reset were run from start to finish in a browser against the real Amplify backend on one machine (`aws amplifygen3 local run`). A second account saw nothing that belonged to the first.
+Accounts, saving, the row counter, shared links and deleting were run from start to finish in a browser against the live site. Password reset was run against the local Amplify backend (`aws amplifygen3 local run`), because it needs a real inbox. A second account saw nothing that belonged to the first.
 
 ## AWS
 

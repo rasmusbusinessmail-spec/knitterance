@@ -20,8 +20,8 @@ Knitterance: knit what they said
 
 Knitterance turns a spoken sentence into a two-colour knitting chart, and plays it back from a photo of the stitches. Made for the AWS Amplify Your Ideas Competition.
 
-Live app: LIVE_APP_LINK
-Code (MIT): REPOSITORY_LINK
+Live app: https://knitterance.amplify.app
+Code (MIT): https://github.com/rasmusbusinessmail-spec/knitterance
 
 The narrator and the sample sentences are synthetic voices (Piper, trained on LibriTTS-R, CC BY 4.0, and LJ Speech, public domain). The photo is an example picture drawn by a script. Nobody has knitted a piece yet.
 ```
