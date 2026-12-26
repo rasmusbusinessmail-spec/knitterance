@@ -2,9 +2,9 @@
 
 *My entry for the AWS Amplify Your Ideas Competition. Category: Personal Expression, #personal-expression*
 
-**Live app:** https://knitterance.amplify.app
-**Code (MIT):** https://github.com/rasmusbusinessmail-spec/knitterance
-**Demo video:** https://youtu.be/O7_igGAnsc8
+- **Live app:** https://knitterance.amplify.app
+- **Code (MIT):** https://github.com/rasmusbusinessmail-spec/knitterance
+- **Demo video:** https://youtu.be/O7_igGAnsc8
 
 You can knit someone's name into a scarf. I wanted to knit the way they say it.
 
@@ -24,7 +24,7 @@ There is also a practical problem for knitters. A long two-colour chart is easy 
 
 My first version was simple. Split the voice into 32 pitch bands, and knit a dark stitch wherever a band is loud. It came out as mush.
 
-What changed it was letting the encoder listen. It now decodes its own chart, compares the result with the voice, and flips one stitch at a time for as long as the sound gets closer. That more than halved the mistakes in my prototype, with the same number of stitches. In the finished app, a speech recogniser that knows nothing about the sentences gets 68% of the words right across 24 of them. Some come back whole. One turned "My heart is full when you are here" into "My heart is cold", which is a good reason to write the words down too.
+What changed it was letting the encoder listen. It now decodes its own chart, compares the result with the voice, and flips one stitch at a time for as long as the sound gets closer. That more than halved the mistakes in my prototype, with the same number of stitches. In the finished app, a speech recogniser that knows nothing about the sentences gets 68% of the words right across 24 of them. Some come back whole. One turned "My heart is full when you are here" into "My heart is cold when you are here", which is a good reason to write the words down too.
 
 I also learned that the idea has solid ground under it. In 2008, Wang, Kjems, Pedersen, Boldt and Lunner played noise to twelve Danish listeners, switched on and off in 32 bands. The listeners understood 97% of the words. A stitch is a switch of exactly that kind.
 
