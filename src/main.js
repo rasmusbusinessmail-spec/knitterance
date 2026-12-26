@@ -330,7 +330,7 @@ async function route() {
   const [, page = '', share] = location.hash.split('/')
   const shared = page === 'p'
   for (const id of ['intro', 'listen', 'pieces']) $(id).hidden = id !== (page || 'intro')
-  $('piece').hidden = Boolean(page)
+  $('piece').hidden = Boolean(page) // a shared piece is shown once it has loaded
   $('maker').hidden = shared
   $('shared-title').hidden = $('reveal').hidden = !shared
   document.querySelectorAll('nav a').forEach(a => a.toggleAttribute('aria-current', a.hash === (location.hash || '#/')))
@@ -341,15 +341,17 @@ async function route() {
     $('intro').dataset.fresh = 'no'
   }
   if (shared) {
-    $('piece').hidden = false; $('shared-title').hidden = false
+    const here = location.hash
     try {
       const row = await db.sharedPiece(share)
+      if (location.hash !== here) return
       if (!row) throw new Error('This voice is no longer shared.')
       show(fromRow(row))
       say('shared-title', piece.title)
       $('reveal').hidden = !piece.words
+      $('piece').hidden = false
       $('intro').dataset.fresh = 'yes'
-    } catch (error) { $('piece').hidden = true; $('pieces').hidden = false; $('account').replaceChildren(element('p', { textContent: error.message })) }
+    } catch (error) { if (location.hash !== here) return; $('pieces').hidden = false; $('account').replaceChildren(element('p', { textContent: error.message })) }
   }
 }
 addEventListener('hashchange', route)
